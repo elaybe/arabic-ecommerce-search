@@ -1,0 +1,18 @@
+# Smoke run (tier 0): checks that the whole pipeline runs. Numbers from it mean nothing.
+name: smoke_lora
+model: Qwen/Qwen3-Embedding-0.6B
+sample_frac: 0.005
+seed: 42
+epochs: 1
+batch_size: 32
+learning_rate: 1.0e-4
+warmup_ratio: 0.1
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+max_seq_length: 64
+use_hard_negatives: true
+loss_mini_batch_size: 16   # same loss over the batch of 32, computed in chunks of 16 (fits a 15 GB GPU)
+exam_distractors: 2000
+exam_max_queries: 500
+notes: "pipeline smoke test"

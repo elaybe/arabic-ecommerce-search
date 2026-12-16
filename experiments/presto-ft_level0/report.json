@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "benchmark": "ArabicEcomSearchBench",
+    "version": "1.0.0",
+    "timestamp": "2026-10-16T23:39:32.229845+00:00",
+    "run_file": "/kaggle/working/experiments/presto-ft_level0/run.jsonl",
+    "k_values": [
+      10,
+      20,
+      50
+    ],
+    "queries_evaluated": 14613,
+    "queries_missing": 14401
+  },
+  "overall": {
+    "nDCG@10": 0.472,
+    "Recall@10": 0.4108,
+    "Precision@10": 0.22,
+    "Success@10": 0.7777,
+    "MRR@10": 0.5836,
+    "ERR@10": 0.4839,
+    "nDCG@20": 0.51,
+    "Recall@20": 0.5082,
+    "Precision@20": 0.138,
+    "Success@20": 0.8412,
+    "MRR@20": 0.5881,
+    "ERR@20": 0.489,
+    "nDCG@50": 0.5423,
+    "Recall@50": 0.6249,
+    "Precision@50": 0.0684,
+    "Success@50": 0.9032,
+    "MRR@50": 0.5902,
+    "ERR@50": 0.4913
+  },
+  "hard_negative_diagnostics": {
+    "HN-rate@10": 0.0892,
+    "HN-rate@20": 0.0652,
+    "HN-rate@50": 0.0363,
+    "HardNegative@10": 0.8919,
+    "HardNegative@20": 1.3032,
+    "HardNegative@50": 1.814,
+    "HN-first-rank (mean, where present)": 11.6027,
+    "HN-first-rank (queries with HN)": 9588
+  }
+}

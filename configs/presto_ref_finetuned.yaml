@@ -1,0 +1,19 @@
+# Reference: the fine-tuned model published by Presto (LoRA merged, early checkpoint per its model card).
+# Identical to baseline_qwen3_level0.yaml except `model` (and train_data), so any difference between
+# the two runs is the model alone (PES R13).
+name: presto_ref_finetuned
+model: prestoai/qwen3-embedding-0.6b-arabic-ecom
+preprocess: level0
+split: dev
+seed: 42
+ratios: {train: 0.0, dev: 0.50, test: 0.50}
+n_queries: null
+max_seq_length: 128
+batch_size: 128
+padding_side: left
+k: 50
+cutoffs: [10, 20, 50]
+# This model WAS trained on prestoai/arabic-ecom-data, so the leakage check applies here. The dataset
+# is gated: without access the run still finishes and records "leakage UNKNOWN". Set null to skip it.
+train_data: prestoai/arabic-ecom-data
+notes: "Presto published fine-tune as an external reference; compare with base_qwen3_level0"

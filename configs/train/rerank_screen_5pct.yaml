@@ -1,0 +1,22 @@
+# kero-rerank screening run: Qwen3-Reranker-0.6B + LoRA on 5% of internal Train queries.
+# Negatives per group: up to 2 dataset hard negatives, then negatives mined with kero-embed-100pct-s42
+# from the Train product pool (known positives excluded). Train queries found in the benchmark are dropped.
+name: kero-rerank-screen-5pct-s42
+model: Qwen/Qwen3-Reranker-0.6B
+sample_frac: 0.05
+seed: 42
+n_negatives: 7
+mined_depth: 30
+max_dataset_negatives: 2
+epochs: 1
+groups_per_step: 4
+grad_accum: 4
+learning_rate: 1.0e-4
+warmup_ratio: 0.1
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+max_length: 192
+score_batch_size: 128
+rerank_depth: 50
+notes: "Screening: does a fine-tuned cross-encoder beat the hybrid on the same query subset?"

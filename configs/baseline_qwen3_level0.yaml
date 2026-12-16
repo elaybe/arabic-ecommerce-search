@@ -1,0 +1,16 @@
+# Baseline: zero-shot Qwen3-Embedding-0.6B on the dev queries, level0 preprocessing.
+# Every other experiment is this file plus ONE change (PES R13).
+name: base_qwen3_level0
+model: Qwen/Qwen3-Embedding-0.6B
+preprocess: level0
+split: dev
+seed: 42
+ratios: {train: 0.0, dev: 0.50, test: 0.50}    # benchmark is evaluation-only; decided before any result (docs/PES.md)
+n_queries: null          # null = all dev queries; use e.g. 3000 for a quick check
+max_seq_length: 128
+batch_size: 128
+padding_side: left
+k: 50
+cutoffs: [10, 20, 50]
+train_data: null   # zero-shot: nothing was trained, so no leakage check. Set it in fine-tune configs.
+notes: "E002 official baseline"

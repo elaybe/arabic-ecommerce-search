@@ -1,0 +1,12 @@
+# Train/Dev split of the training dataset (decision D003, PES R4/R5/R16). Nothing from the benchmark is used.
+# official train -> train; official test -> dev (Eyeball / Blackbox); benchmark = locked final test (D002).
+# The D001 layout lives in configs/data/internal_split_d001.yaml (legacy, for old experiments only).
+# A change gives a new config hash and fingerprint, and must be a new decision entry.
+decision: D003
+repo: prestoai/arabic-ecom-data
+revision: 83b5a943fcf72176b4ec0382e4bc088acc9a9aa4
+seed: 42
+dev_disjoint: query_and_product   # Train shares neither queries nor products with Dev
+eyeball_query_frac: 0.05          # D005: about 100 errors at an error rate of about 0.13 (MLY ch. 18)
+key_preprocessor: level1          # grouping keys only, never the model input
+expected_fingerprint: null        # set after the first real build

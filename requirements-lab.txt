@@ -1,0 +1,9 @@
+# Extra packages for running the lab on Kaggle / a GPU machine.
+# Deliberately NOT including requirements.txt: its pinned numpy/pandas versions break the
+# preinstalled scientific stack on Kaggle. numpy, pandas, torch are already there.
+pyyaml
+huggingface_hub>=0.24
+datasets>=2.20
+sentence-transformers>=5.0
+peft>=0.12
+accelerate>=0.26

@@ -1,0 +1,21 @@
+name: presto-ft_level0
+model: prestoai/qwen3-embedding-0.6b-arabic-ecom
+preprocess: level0
+split: dev
+seed: 42
+ratios:
+  train: 0.0
+  dev: 0.5
+  test: 0.5
+n_queries: null
+max_seq_length: 128
+batch_size: 128
+padding_side: left
+k: 50
+cutoffs:
+- 10
+- 20
+- 50
+bench_repo: prestoai/arabic-ecom-search-bench
+train_data: prestoai/arabic-ecom-data
+notes: Presto published fine-tune as an external reference; compare with base_qwen3_level0

@@ -1,0 +1,6 @@
+name,timestamp,split,model,preprocess,seed,n_queries,n_products,config_hash,data,commit,dirty,nDCG@10,Recall@10,MRR@10,Success@10 (HitRate),Precision@10,nDCG@50,Recall@50
+presto-ft_level0,2026-10-16 23:39:32,dev,prestoai/qwen3-embedding-0.6b-arabic-ecom,level0,42,14613,107041,6ed892d3cf,0a2edbc4d8c2,c70f756,False,0.472,0.4108,0.5836,0.7777,0.22,0.5423,0.6249
+zs_level0,2026-10-16 23:43:44,dev,Qwen/Qwen3-Embedding-0.6B,level0,42,14613,107041,732fbd7976,0a2edbc4d8c2,c70f756,False,0.4333,0.3715,0.5366,0.727,0.2003,0.4999,0.5745
+zs_raw,2026-10-16 23:47:32,dev,Qwen/Qwen3-Embedding-0.6B,raw,42,14613,107041,a01e8ab013,0a2edbc4d8c2,c70f756,False,0.4343,0.3721,0.5394,0.7295,0.2005,0.5007,0.5741
+presto-ft_level1,2026-10-17 12:54:03,dev,prestoai/qwen3-embedding-0.6b-arabic-ecom,level1,42,14613,107041,7897d304e9,0a2edbc4d8c2,d0b4adc,False,0.4743,0.4122,0.5862,0.7794,0.2207,0.5448,0.6272
+zs_level1,2026-10-17 12:58:19,dev,Qwen/Qwen3-Embedding-0.6B,level1,42,14613,107041,82bf33b20f,0a2edbc4d8c2,d0b4adc,False,0.4364,0.3736,0.5397,0.7302,0.2015,0.5032,0.5772

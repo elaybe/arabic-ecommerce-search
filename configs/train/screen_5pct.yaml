@@ -1,0 +1,21 @@
+# Screening run (tier 1): zero-shot Qwen3 -> LoRA on 5% of Train queries -> internal Dev exam.
+# Recipe follows the reference model card (LoRA r=16/alpha=32, lr 1e-4, batch 32, in-batch negatives).
+# Differences from the reference are deliberate: max_seq_length 64 (short texts), all linear
+# projections as LoRA targets (the reference does not state them).
+name: screen_5pct_lora
+model: Qwen/Qwen3-Embedding-0.6B
+sample_frac: 0.05
+seed: 42
+epochs: 1
+batch_size: 32
+learning_rate: 1.0e-4
+warmup_ratio: 0.1
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+max_seq_length: 64
+use_hard_negatives: true
+loss_mini_batch_size: 16   # same loss over the batch of 32, computed in chunks of 16 (fits a 15 GB GPU)
+exam_distractors: 30000
+exam_max_queries: null     # set e.g. 500 for a smoke run
+notes: "E005 tier-1 screening"

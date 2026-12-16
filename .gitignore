@@ -1,0 +1,51 @@
+# Data (large: not committed to Git; use DVC or a download link later)
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
+# Models & checkpoints (large)
+models/*
+checkpoints/*
+!models/.gitkeep
+!checkpoints/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+*.egg
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.key
+
+# Logs & experiment outputs (keep configs, ignore heavy results)
+experiments/*/logs/
+experiments/*/*.ckpt
+wandb/
+mlruns/
+
+# PES: experiment records are tracked; bulky intermediates are not
+experiments/*/run.jsonl
+.cache_lab/

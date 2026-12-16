@@ -1,0 +1,57 @@
+{
+  "name": "presto-ft_level0",
+  "timestamp": "2026-10-16 23:39:32",
+  "config": {
+    "name": "presto-ft_level0",
+    "model": "prestoai/qwen3-embedding-0.6b-arabic-ecom",
+    "preprocess": "level0",
+    "split": "dev",
+    "seed": 42,
+    "ratios": {
+      "train": 0.0,
+      "dev": 0.5,
+      "test": 0.5
+    },
+    "n_queries": null,
+    "max_seq_length": 128,
+    "batch_size": 128,
+    "padding_side": "left",
+    "k": 50,
+    "cutoffs": [
+      10,
+      20,
+      50
+    ],
+    "bench_repo": "prestoai/arabic-ecom-search-bench",
+    "train_data": "prestoai/arabic-ecom-data",
+    "notes": "Presto published fine-tune as an external reference; compare with base_qwen3_level0"
+  },
+  "config_hash": "6ed892d3cf",
+  "data_fingerprint": "0a2edbc4d8c2",
+  "n_products": 107041,
+  "n_queries_evaluated": 14613,
+  "split_sizes": {
+    "train": 0,
+    "dev": 14613,
+    "test": 14401
+  },
+  "split_overlap_after_preprocessing": {
+    "n_texts_in_multiple_splits": 44,
+    "n_queries_affected": 88,
+    "examples": [
+      "شوكولاتة",
+      "حلوى وعلكة",
+      "مشروبات",
+      "mobic",
+      "اساور خواتم"
+    ]
+  },
+  "train_leakage": {
+    "error": "DatasetNotFoundError: Dataset 'prestoai/arabic-ecom-data' is a gated dataset on the Hub. You must be authenticated to access it."
+  },
+  "git": {
+    "commit": "c70f756",
+    "dirty": false
+  },
+  "seconds": 289.1
+}

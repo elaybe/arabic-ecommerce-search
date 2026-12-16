@@ -1,0 +1,55 @@
+{
+  "name": "zs_level1",
+  "timestamp": "2026-10-17 12:58:19",
+  "config": {
+    "name": "zs_level1",
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "preprocess": "level1",
+    "split": "dev",
+    "seed": 42,
+    "ratios": {
+      "train": 0.0,
+      "dev": 0.5,
+      "test": 0.5
+    },
+    "n_queries": null,
+    "max_seq_length": 128,
+    "batch_size": 128,
+    "padding_side": "left",
+    "k": 50,
+    "cutoffs": [
+      10,
+      20,
+      50
+    ],
+    "bench_repo": "prestoai/arabic-ecom-search-bench",
+    "train_data": null,
+    "notes": "E002 official baseline"
+  },
+  "config_hash": "82bf33b20f",
+  "data_fingerprint": "0a2edbc4d8c2",
+  "n_products": 107041,
+  "n_queries_evaluated": 14613,
+  "split_sizes": {
+    "train": 0,
+    "dev": 14613,
+    "test": 14401
+  },
+  "split_overlap_after_preprocessing": {
+    "n_texts_in_multiple_splits": 48,
+    "n_queries_affected": 96,
+    "examples": [
+      "شوكولاتة",
+      "حلوي وعلكة",
+      "مشروبات",
+      "ادوات تنظيف",
+      "اندومي نودلز"
+    ]
+  },
+  "train_leakage": null,
+  "git": {
+    "commit": "d0b4adc",
+    "dirty": false
+  },
+  "seconds": 256.5
+}

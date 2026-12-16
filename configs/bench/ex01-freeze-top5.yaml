@@ -1,0 +1,7 @@
+# E015: Kero Hybrid top 5 kept as is; EX01 reranks ranks 6-50 (fused with the hybrid rank as in E012, inside 6-50).
+# Candidates and EX01 scores reused from E012 (no GPU). Weight 1.0 = pure reranker order for ranks 6-50.
+# Weights describe, they do not tune: the benchmark is the final test.
+name: ex01-freeze-top5
+freeze_top: 5
+e012_gpu_shards: 2
+fusion_weights: [0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]

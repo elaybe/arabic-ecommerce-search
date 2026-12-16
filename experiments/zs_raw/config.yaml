@@ -1,0 +1,21 @@
+name: zs_raw
+model: Qwen/Qwen3-Embedding-0.6B
+preprocess: raw
+split: dev
+seed: 42
+ratios:
+  train: 0.0
+  dev: 0.5
+  test: 0.5
+n_queries: null
+max_seq_length: 128
+batch_size: 128
+padding_side: left
+k: 50
+cutoffs:
+- 10
+- 20
+- 50
+bench_repo: prestoai/arabic-ecom-search-bench
+train_data: null
+notes: E002 official baseline
