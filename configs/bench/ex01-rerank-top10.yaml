@@ -1,6 +1,6 @@
-# E013: EX01 reranker applied to Kero Hybrid's top 10 only (instead of the top 50), full benchmark.
-# Reuses the E012 outputs (Kero Hybrid top 50 on the official Meilisearch + EX01 scores for every pair): no GPU.
-# Ranks 11-50 keep the Kero Hybrid order. Weight 1.0 = pure reranker order inside the top 10;
+# E013: EX01 reranker applied to Hybrid Fusion's top 10 only (instead of the top 50), full benchmark.
+# Reuses the E012 outputs (Hybrid Fusion top 50 on the official Meilisearch + EX01 scores for every pair): no GPU.
+# Ranks 11-50 keep the Hybrid Fusion order. Weight 1.0 = pure reranker order inside the top 10;
 # lower weights fuse reranker and hybrid rank inside the top 10 as in E012. Weights describe, they do not tune.
 name: ex01-rerank-top10
 rerank_depth: 10

@@ -1,14 +1,14 @@
-# EX01 reranker fused with Kero Hybrid built on the official keyword-only Meilisearch (E011), full benchmark.
-# Reused artifacts: kero-embed dense top-50 and EX01 scores on the OLD Kero Hybrid candidates (bench_all_s42).
+# EX01 reranker fused with Hybrid Fusion built on the official keyword-only Meilisearch (E011), full benchmark.
+# Reused artifacts: qwen06-lora dense top-50 and EX01 scores on the OLD Hybrid Fusion candidates (bench_all_s42).
 # Only the (query, product) pairs that are new in the E011 candidate lists are scored on the GPU(s).
 name: ex01-fusion-official-meili
 bench_repo: prestoai/arabic-ecom-search-bench
-cache_repo: elaybe/kero-mining-cache
+cache_repo: elaybe/mining-cache
 cache_prefix: bench_all_s42
-old_run: bench_all_s42/final_backup/lab/bench_all_s42-kero-hybrid/run.jsonl
+old_run: bench_all_s42/final_backup/lab/bench_all_s42-hybrid-fusion/run.jsonl
 raw_lists: bench_all_s42/final_backup/raw_lists_top50.json
-old_scores_prefix: bench_all_s42/scores_kero-rerank-ex01a-5pct-s42
-adapter_subfolder: ex01-kaggle/kero-rerank-ex01a-5pct-s42/adapter
+old_scores_prefix: bench_all_s42/scores_ce-rerank-ex01a-5pct-s42
+adapter_subfolder: ex01-kaggle/ce-rerank-ex01a-5pct-s42/adapter
 rerank_config: configs/train/rerank_screen_5pct.yaml
 score_batch_size: 64
 meili_version: v1.15.2

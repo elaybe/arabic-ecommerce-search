@@ -1,11 +1,11 @@
-"""EX01 on Kaggle: train Kero Rerank on the saved Arm A data and evaluate it live on the Dev subset.
+"""EX01 on Kaggle: train CE Rerank on the saved Arm A data and evaluate it live on the Dev subset.
 
-Inputs come from the private HF dataset elaybe/kero-mining-cache (built on a rented GPU):
+Inputs come from the private HF dataset elaybe/mining-cache (built on a rented GPU):
     ex01/train_rows_arm_a.jsonl.gz                          training groups (positive first)
-    d003-dev-baseline/{per_query_kero_hybrid,corpus}.jsonl.gz Kero Hybrid top 50 for every Dev query
+    d003-dev-baseline/{per_query_hybrid_fusion,corpus}.jsonl.gz Hybrid Fusion top 50 for every Dev query
 
 While training, every `live.eval_every` steps the current model reranks a fixed slice of the Dev subset
-(Blackbox queries whose first relevant product is at Kero Hybrid rank 11..50). Each point is appended to
+(Blackbox queries whose first relevant product is at Hybrid Fusion rank 11..50). Each point is appended to
 live.jsonl, and live.jsonl, run.log and the latest adapter are pushed to HF under `live.hf_prefix`/,
 so a failure is seen within minutes, not at the end.
 
@@ -33,7 +33,7 @@ from src.models.metrics import first_relevant_rank, paired_bootstrap_diff, per_q
 from src.train.rerank import RerankConfig, format_pair, train_reranker  # noqa: E402
 from src.train.rerank_mining import load_jsonl, rows_to_groups  # noqa: E402
 
-CACHE_REPO = "elaybe/kero-mining-cache"
+CACHE_REPO = "elaybe/mining-cache"
 
 
 class Tee:
@@ -107,10 +107,10 @@ def main() -> None:
     groups = rows_to_groups(load_jsonl(cached(live["training_rows"])))
     dev_record = json.load(open(cached(f"{ev['dev_cache']}/record.json")))
     assert dev_record["dev_exam_fingerprint"] == ev["dev_exam_fingerprint"], "Dev cache is from another exam"
-    dev_rows = load_jsonl(cached(f"{ev['dev_cache']}/per_query_kero_hybrid.jsonl.gz"))
+    dev_rows = load_jsonl(cached(f"{ev['dev_cache']}/per_query_hybrid_fusion.jsonl.gz"))
     corpus_text = {int(r["item_id"]): r["text"] for r in load_jsonl(cached(f"{ev['dev_cache']}/corpus.jsonl.gz"))}
     split_seed = yaml.safe_load(open("configs/data/internal_split.yaml"))["seed"]
-    subset, correct = [], []                         # correct: Kero Hybrid already has a relevant product in its top 10
+    subset, correct = [], []                         # correct: Hybrid Fusion already has a relevant product in its top 10
     for r in dev_rows:
         if _uniform(r["qkey"], split_seed * 1_000 + 4) < ev["eyeball_query_frac"]:
             continue                                    # Eyeball part: never scored
@@ -121,7 +121,7 @@ def main() -> None:
             correct.append(r)
     pick = lambda rows: sorted(rows, key=lambda r: _uniform(r["qkey"], 7))[:live["live_queries"]]  # noqa: E731
     # Live slices: "fix" = Hybrid misses (rank 11..50), the reranker should pull them up; "keep" = Hybrid already
-    # right (rank 1..10), the reranker must not push them down. Both are compared with Kero Hybrid on the same queries.
+    # right (rank 1..10), the reranker must not push them down. Both are compared with Hybrid Fusion on the same queries.
     live_fix, live_keep = pick(subset), pick(correct)
     rel = lambda rows: [set(r["relevant"]) for r in rows]  # noqa: E731
     hyb = {name: per_query_scores(np.array([r["top50"] for r in rows]), rel(rows), (10, 50))
@@ -129,11 +129,11 @@ def main() -> None:
     print(f"train groups {len(groups):,} | dev {len(dev_rows):,} | subset 11..50 {len(subset):,} | "
           f"hybrid-correct {len(correct):,} | live slices fix {len(live_fix)} keep {len(live_keep)}", flush=True)
     for name in hyb:
-        print(f"[live] kero-hybrid on {name}: recall@10 {hyb[name]['recall@10'].mean():.4f} "
+        print(f"[live] hybrid-fusion on {name}: recall@10 {hyb[name]['recall@10'].mean():.4f} "
               f"ndcg@10 {hyb[name]['ndcg@10'].mean():.4f}", flush=True)
 
     def evaluate(rows, rr, model, batch=64):
-        """Reranks the Kero Hybrid top 50 of `rows` with the current model; returns per-query scores."""
+        """Reranks the Hybrid Fusion top 50 of `rows` with the current model; returns per-query scores."""
         texts, owner = [], []
         for i, r in enumerate(rows):
             for j, item in enumerate(r["top50"]):
@@ -191,7 +191,7 @@ def main() -> None:
     json.dump(summary, open(out / cfg.name / "train_summary.json", "w"), indent=1)
     push([out / cfg.name, live_path, log_path], "trained adapter", force=True)
 
-    # 3. Final evaluation, paired against Kero Hybrid: the whole 11..50 subset ("fix") and an equal-size seeded
+    # 3. Final evaluation, paired against Hybrid Fusion: the whole 11..50 subset ("fix") and an equal-size seeded
     #    sample of Hybrid-correct queries ("keep"), so gains and losses are both visible.
     model = rr.model
     keep_final = sorted(correct, key=lambda r: _uniform(r["qkey"], 7))[:len(subset)]
@@ -201,7 +201,7 @@ def main() -> None:
         assert finite, "non-finite reranker scores"
         hybrid = per_query_scores(np.array([r["top50"] for r in rows]), rel(rows), (10, 50))
         results[name] = {sys_: {m: round(float(v.mean()), 4) for m, v in sc.items()}
-                         for sys_, sc in (("kero-hybrid", hybrid), (cfg.name, final))}
+                         for sys_, sc in (("hybrid-fusion", hybrid), (cfg.name, final))}
         comparison[name] = {m + "_diff_vs_hybrid": [round(x, 4) for x in paired_bootstrap_diff(
             hybrid[m], final[m], n_resamples=ev["bootstrap_resamples"])] for m in ("recall@10", "ndcg@10")}
     record = {"experiment": "EX01", "run_id": cfg.name, "platform": "kaggle", "config": ex,

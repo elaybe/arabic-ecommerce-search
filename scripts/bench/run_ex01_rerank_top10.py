@@ -1,8 +1,8 @@
-"""EX01 reranker applied to Kero Hybrid's top 10 only, full benchmark (E013). CPU only.
+"""EX01 reranker applied to Hybrid Fusion's top 10 only, full benchmark (E013). CPU only.
 
-Reads the E012 work directory (Kaggle notebook output): Kero Hybrid top 50 (new_hybrid.json), EX01 scores on
+Reads the E012 work directory (Kaggle notebook output): Hybrid Fusion top 50 (new_hybrid.json), EX01 scores on
 the old candidates (old_run.jsonl + old_scores/) and on the new pairs (new_scores/), and the benchmark data.
-Reorders only the first `rerank_depth` items of each list; the rest keeps the Kero Hybrid order.
+Reorders only the first `rerank_depth` items of each list; the rest keeps the Hybrid Fusion order.
 Every ranking is scored with the official evaluate.py.
 
 Usage:

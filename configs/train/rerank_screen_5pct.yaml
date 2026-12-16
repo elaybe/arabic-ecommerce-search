@@ -1,7 +1,7 @@
-# kero-rerank screening run: Qwen3-Reranker-0.6B + LoRA on 5% of internal Train queries.
-# Negatives per group: up to 2 dataset hard negatives, then negatives mined with kero-embed-100pct-s42
+# ce-rerank screening run: Qwen3-Reranker-0.6B + LoRA on 5% of internal Train queries.
+# Negatives per group: up to 2 dataset hard negatives, then negatives mined with qwen06-lora-100pct-s42
 # from the Train product pool (known positives excluded). Train queries found in the benchmark are dropped.
-name: kero-rerank-screen-5pct-s42
+name: ce-rerank-screen-5pct-s42
 model: Qwen/Qwen3-Reranker-0.6B
 sample_frac: 0.05
 seed: 42

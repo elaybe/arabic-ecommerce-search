@@ -46,7 +46,7 @@ def prepare_runtime(single_gpu: bool = True, fix_torchao: bool = True) -> dict:
                   "prepare_runtime() first so that only one GPU is used.")
             done["single_gpu"] = False
         else:
-            os.environ["CUDA_VISIBLE_DEVICES"] = os.environ.get("KERO_GPU", "0")   # KERO_GPU picks the card
+            os.environ["CUDA_VISIBLE_DEVICES"] = os.environ.get("LAB_GPU", "0")   # LAB_GPU picks the card
             done["single_gpu"] = True
     if fix_torchao:
         try:

@@ -309,26 +309,26 @@ def _run_kwargs(lab, registry, **over):
 
 
 def test_run_name_for_strips_owner_and_revision():
-    assert run_name_for("elaybe/kero-embed-50pct-s42") == "kero-embed-50pct-s42"
-    assert run_name_for("kero-embed-50pct-s42") == "kero-embed-50pct-s42"
-    assert run_name_for("elaybe/kero@abc1234") == "kero"
+    assert run_name_for("elaybe/qwen06-lora-50pct-s42") == "qwen06-lora-50pct-s42"
+    assert run_name_for("qwen06-lora-50pct-s42") == "qwen06-lora-50pct-s42"
+    assert run_name_for("elaybe/qwen06-lora@abc1234") == "qwen06-lora"
     with pytest.raises(ValueError):
         run_name_for("elaybe/")
 
 
 def test_run_benchmark_freezes_looks_and_records(lab, registry):
-    out = run_benchmark("elaybe/kero-embed-50pct-s42", **_run_kwargs(lab, registry))
+    out = run_benchmark("elaybe/qwen06-lora-50pct-s42", **_run_kwargs(lab, registry))
 
-    assert out["run"] == "bench-kero-embed-50pct-s42"
+    assert out["run"] == "bench-qwen06-lora-50pct-s42"
     assert out["revision"] == "a" * 40
     assert out["sealed"] is True
-    assert out["frozen"]["name"] == "kero-embed-50pct-s42-hub"
+    assert out["frozen"]["name"] == "qwen06-lora-50pct-s42-hub"
     assert out["ledger"]["split"] == "benchmark"
     assert out["export"] is None
     assert len(read_ledger(registry)) == 1
 
     look = json.loads((lab.out_dir / out["run"] / "benchmark_look.json").read_text())
-    assert look["model"] == "elaybe/kero-embed-50pct-s42@aaaaaaaa"
+    assert look["model"] == "elaybe/qwen06-lora-50pct-s42@aaaaaaaa"
     assert look["protocol_hash"] == protocol_hash()
     # the whole benchmark was scored with the fixed protocol, not the config's split
     record = json.loads((lab.out_dir / out["run"] / "record.json").read_text())
@@ -341,30 +341,30 @@ def test_run_benchmark_uses_a_given_revision_without_asking_the_hub(lab, registr
     def no_hub(repo, token=None):
         raise AssertionError("the Hub must not be queried when a revision is given")
 
-    out = run_benchmark("elaybe/kero", **_run_kwargs(lab, registry, revision="b" * 40,
+    out = run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry, revision="b" * 40,
                                                      revision_resolver=no_hub))
     assert out["revision"] == "b" * 40
 
 
 def test_run_benchmark_refuses_a_second_look_at_the_same_config(lab, registry):
-    run_benchmark("elaybe/kero", **_run_kwargs(lab, registry))
+    run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry))
     with pytest.raises(SealError):
-        run_benchmark("elaybe/kero", **_run_kwargs(lab, registry, name="kero-again"))
+        run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry, name="qwen06-lora-again"))
 
 
 def test_run_benchmark_refuses_a_dirty_tree_before_touching_the_seal(lab, registry, monkeypatch):
     monkeypatch.setattr("src.lab.sealed_benchmark.git_state",
                         lambda repo_dir: {"commit": "abc1234", "dirty": True})
     with pytest.raises(RuntimeError, match="dirty"):
-        run_benchmark("elaybe/kero", **_run_kwargs(lab, registry))
+        run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry))
     assert read_ledger(registry) == []
-    assert not (lab.out_dir / "bench-kero").exists()
+    assert not (lab.out_dir / "bench-qwen06-lora").exists()
 
 
 def test_run_benchmark_rehearsal_does_not_freeze_or_seal(lab, registry):
-    out = run_benchmark("elaybe/kero", **_run_kwargs(lab, registry, rehearsal_queries=50))
+    out = run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry, rehearsal_queries=50))
 
-    assert out["run"] == "rehearsal-kero"
+    assert out["run"] == "rehearsal-qwen06-lora"
     assert out["sealed"] is False
     assert out["frozen"] is None and out["ledger"] is None
     assert read_ledger(registry) == []
@@ -373,7 +373,7 @@ def test_run_benchmark_rehearsal_does_not_freeze_or_seal(lab, registry):
 
 
 def test_run_benchmark_exports_when_asked(lab, registry):
-    out = run_benchmark("elaybe/kero", **_run_kwargs(lab, registry, export=True))
+    out = run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry, export=True))
     assert out["export"].exists() and out["export"].suffix == ".zip"
 
 
@@ -389,7 +389,7 @@ def test_record_keeps_the_git_state_from_before_the_seal_wrote_anything(lab, reg
     monkeypatch.setattr("src.lab.sealed_benchmark.git_state", fake_git_state)
     monkeypatch.setattr("src.lab.lab.git_state", fake_git_state)
 
-    out = run_benchmark("elaybe/kero", **_run_kwargs(lab, registry))
+    out = run_benchmark("elaybe/qwen06-lora", **_run_kwargs(lab, registry))
 
     record = json.loads((lab.out_dir / out["run"] / "record.json").read_text())
     assert record["git"] == {"commit": "abc1234", "dirty": False}

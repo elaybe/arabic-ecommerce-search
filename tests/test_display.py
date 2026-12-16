@@ -17,7 +17,7 @@ def test_format_value_reads_metrics_and_counts_differently():
     assert format_value(2651.0) == "2,651"        # a large float is a count, not a metric
     assert format_value(True) == "yes"
     assert format_value(None) == "-"
-    assert format_value("kero") == "kero"
+    assert format_value("model") == "model"
 
 
 def test_table_prints_a_header_once_then_one_line_per_row():

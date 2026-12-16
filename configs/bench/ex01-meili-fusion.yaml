@@ -1,4 +1,4 @@
-# E014: EX01 reranker fused with the Meilisearch score (instead of the hybrid rank) over Kero Hybrid's top 50.
+# E014: EX01 reranker fused with the Meilisearch score (instead of the hybrid rank) over Hybrid Fusion's top 50.
 # Candidates and EX01 scores reused from E012 (no GPU). Meilisearch (official keyword setup) scores every candidate
 # through a filter on its item_id. Fused score = w * minmax(EX01) + (1 - w) * minmax(Meilisearch), per query.
 # Weights describe, they do not tune: the benchmark is the final test.

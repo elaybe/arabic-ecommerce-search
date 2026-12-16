@@ -1,13 +1,13 @@
-# EX01 reranker fused with Kero Hybrid on filler-cleaned queries (Meilisearch and kero-embed both cleaned), full benchmark.
-# Reused: EX01 scores on the old Kero Hybrid candidates (original query text). Only new pairs are scored.
+# EX01 reranker fused with Hybrid Fusion on filler-cleaned queries (Meilisearch and qwen06-lora both cleaned), full benchmark.
+# Reused: EX01 scores on the old Hybrid Fusion candidates (original query text). Only new pairs are scored.
 name: ex01-fusion-cleaned
 bench_repo: prestoai/arabic-ecom-search-bench
-cache_repo: elaybe/kero-mining-cache
-old_run: bench_all_s42/final_backup/lab/bench_all_s42-kero-hybrid/run.jsonl
+cache_repo: elaybe/mining-cache
+old_run: bench_all_s42/final_backup/lab/bench_all_s42-hybrid-fusion/run.jsonl
 dense_lists: bench_dense_cleaned/dense_cleaned_top50.json
 filler_words: configs/bench/filler_words.txt
-old_scores_prefix: bench_all_s42/scores_kero-rerank-ex01a-5pct-s42
-adapter_subfolder: ex01-kaggle/kero-rerank-ex01a-5pct-s42/adapter
+old_scores_prefix: bench_all_s42/scores_ce-rerank-ex01a-5pct-s42
+adapter_subfolder: ex01-kaggle/ce-rerank-ex01a-5pct-s42/adapter
 rerank_config: configs/train/rerank_screen_5pct.yaml
 score_batch_size: 64
 meili_version: v1.15.2

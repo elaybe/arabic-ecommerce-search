@@ -5,9 +5,6 @@ This repo holds my research code and full experiment log for a learned retrieval
 the data of the PrestoAI Arabic E-Commerce Search Challenge. Separately, I finished 6th of 48 on the challenge
 leaderboard.
 
-**Ahmed** · machine learning engineer, graduating January 2027, open to roles (remote or relocation) ·
-[LinkedIn](https://www.linkedin.com/in/ahmed-alaeb-076124433) · [GitHub](https://github.com/elaybe)
-
 ![The task](figures/task.png)
 
 ## Results
@@ -16,7 +13,8 @@ Measured with the official `evaluate.py` on the full benchmark (29,014 queries),
 
 - **Final pipeline:** about 7.5% better than the organizers' published baseline, and about 55% better than the
   zero-shot embedding model.
-- **kero-embed** (my LoRA fine-tune of Qwen3-Embedding-0.6B): 8.4% better than the organizers' own fine-tuned model.
+- **Fine-tuned embedding model** (my LoRA fine-tune of Qwen3-Embedding-0.6B): 8.4% better than the organizers' own
+  fine-tuned model. In the code and the experiment log it is called `qwen06-lora`.
 - **Query cleaning** (removing filler words): +3.5% on top of the hybrid, with no extra model.
 - **Cross-encoder reranker:** +0.3% at best, so it was dropped.
 - **Training data:** going from 25% to 50% of the queries helped (+3%); going from 50% to 100% did not.
@@ -35,10 +33,11 @@ Every run, with the full numbers, is in [`docs/experiment-log.md`](docs/experime
 - The fine-tuned model and the training data are not public, so the full pipeline cannot be rerun end to end.
   What can be rerun is listed under "Data and models" below.
 
-## The pipeline: Kero Hybrid
+## The pipeline: hybrid retrieval
 
-Query cleaning, then keyword search (Meilisearch) and dense search (kero-embed) in parallel, fused with CombSUM
+Query cleaning, then keyword search (Meilisearch) and dense search (the fine-tuned model) in parallel, fused with CombSUM
 (alpha 0.5, keyword top 5 kept). It finds about 3% more of the right products in its top 50 than keyword search alone.
+In the code and the experiment log this pipeline is called Hybrid Fusion.
 
 ![Pipeline](figures/pipeline.png)
 

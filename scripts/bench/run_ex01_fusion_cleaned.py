@@ -1,7 +1,7 @@
-"""EX01 reranker fused with Kero Hybrid on filler-cleaned queries, full benchmark.
+"""EX01 reranker fused with Hybrid Fusion on filler-cleaned queries, full benchmark.
 
 Same as run_ex01_fusion_official_meili.py (E012), with two changes set in the config:
-  - `dense_lists`: kero-embed top-50 on the cleaned queries (from run_dense_cleaned_queries.py) instead of the
+  - `dense_lists`: qwen06-lora top-50 on the cleaned queries (from run_dense_cleaned_queries.py) instead of the
     saved original-query lists;
   - `filler_words`: these words are removed from each query before the Meilisearch search (a query made only of
     filler words is kept as it is).
@@ -9,10 +9,10 @@ The reranker still reads the original query, so every saved EX01 score stays val
 
 
 Steps (each step's output is kept in --workdir, so a rerun skips what is done):
-  1. Download the benchmark, the saved kero-embed dense top-50 lists, the old Kero Hybrid run (query order),
+  1. Download the benchmark, the saved qwen06-lora dense top-50 lists, the old Hybrid Fusion run (query order),
      the EX01 scores on the old candidates, and the EX01 adapter.
   2. Index the raw corpus in Meilisearch (official setup: raw text, defaults, searchable=[name]) and build the
-     new Kero Hybrid top-50 with `kero_hybrid` (CombSUM alpha 0.5, lexical top 5 kept).
+     new Hybrid Fusion top-50 with `hybrid_fusion` (CombSUM alpha 0.5, lexical top 5 kept).
   3. Score only the (query, product) pairs that have no saved EX01 score, sharded over every visible GPU
      (one worker process per GPU), in resumable chunks.
   4. Fuse reranker and hybrid rank (min-max reranker score, linear rank score, as in the earlier benchmark
@@ -125,7 +125,7 @@ def main(args) -> int:
 
 
 def run(cfg: dict, wd: Path) -> int:
-    from src.train.rerank_mining import kero_hybrid
+    from src.train.rerank_mining import hybrid_fusion
 
     # 1. inputs
     bench = wd / "bench"
@@ -164,7 +164,7 @@ def run(cfg: dict, wd: Path) -> int:
         r = json.loads(l)
         text[r["item_id"]] = r["name"]
 
-    # 2. new Kero Hybrid lists
+    # 2. new Hybrid Fusion lists
     new_path = wd / "new_hybrid.json"
     if not new_path.exists():
         import meilisearch
@@ -195,14 +195,14 @@ def run(cfg: dict, wd: Path) -> int:
             for i, (qid, dense) in enumerate(zip(order, raw["dense"])):
                 hits = index.search(clean(queries[qid]), {"limit": cfg["depth"], "showRankingScore": True})["hits"]
                 lexical = [(h["item_id"], h["_rankingScore"]) for h in hits]
-                new.append(kero_hybrid(dense, lexical, cfg["depth"], cfg["hybrid_alpha"], cfg["hybrid_protect"]))
+                new.append(hybrid_fusion(dense, lexical, cfg["depth"], cfg["hybrid_alpha"], cfg["hybrid_protect"]))
                 if (i + 1) % 5000 == 0:
                     log(f"new hybrid lists: {i + 1:,}/{n_q:,}")
         finally:
             server.terminate()
         json.dump(new, open(new_path, "w"))
     new = json.load(open(new_path))
-    log("new Kero Hybrid lists ready")
+    log("new Hybrid Fusion lists ready")
 
     # 3. missing pairs, sharded over GPUs
     known = [{x["item_id"]: s for x, s in zip(o["retrieved"], sc)} for o, sc in zip(old_run, old_scores)]

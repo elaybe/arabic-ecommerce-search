@@ -1,6 +1,6 @@
 {
- "kero-rerank-25pct-s42": {"repo": "elaybe/kero-mining-cache", "repo_type": "dataset",
-                           "subfolder": "run25pct_v2/kero-rerank-hybrid-mined/adapter"},
- "kero-rerank-ex01a-5pct-s42": {"repo": "elaybe/kero-mining-cache", "repo_type": "dataset",
-                                "subfolder": "ex01-kaggle/kero-rerank-ex01a-5pct-s42/adapter"}
+ "ce-rerank-25pct-s42": {"repo": "elaybe/mining-cache", "repo_type": "dataset",
+                           "subfolder": "run25pct_v2/ce-rerank-hybrid-mined/adapter"},
+ "ce-rerank-ex01a-5pct-s42": {"repo": "elaybe/mining-cache", "repo_type": "dataset",
+                                "subfolder": "ex01-kaggle/ce-rerank-ex01a-5pct-s42/adapter"}
 }

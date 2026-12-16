@@ -1,18 +1,18 @@
-"""Kero Hybrid on the benchmark with the official keyword-only Meilisearch as its lexical half (E011).
+"""Hybrid Fusion on the benchmark with the official keyword-only Meilisearch as its lexical half (E011).
 
-No GPU: the kero-embed dense top-50 lists (with scores) are reused from the saved benchmark run
+No GPU: the qwen06-lora dense top-50 lists (with scores) are reused from the saved benchmark run
 (`bench_all_s42/final_backup/raw_lists_top50.json` on the cache dataset). Only the lexical lists are new:
 the official setup (raw text, default settings, searchable=[name]) on a running Meilisearch server
 that already holds the benchmark index built by `run_meili_official_keyword.py`.
-Fusion is unchanged: `kero_hybrid` (CombSUM alpha 0.5, lexical top 5 kept, depth 50).
+Fusion is unchanged: `hybrid_fusion` (CombSUM alpha 0.5, lexical top 5 kept, depth 50).
 
 Result (2026-11-30, Meilisearch v1.15.2): nDCG@10 0.6485, Recall@10 0.5282, MRR@10 0.7742, Recall@50 0.7372.
 
 Usage:
-    python scripts/bench/run_kero_hybrid_official_meili.py --raw-lists raw_lists_top50.json \
-        --order-run kero_hybrid_run.jsonl --queries bench/data/queries.jsonl \
-        --meili-url http://127.0.0.1:7711 --index bench_keyword --output kero_hybrid_official_meili.jsonl
---order-run is the saved Kero Hybrid run.jsonl; it gives the query id of each row of the raw lists.
+    python scripts/bench/run_hybrid_fusion_official_meili.py --raw-lists raw_lists_top50.json \
+        --order-run hybrid_fusion_run.jsonl --queries bench/data/queries.jsonl \
+        --meili-url http://127.0.0.1:7711 --index bench_keyword --output hybrid_fusion_official_meili.jsonl
+--order-run is the saved Hybrid Fusion run.jsonl; it gives the query id of each row of the raw lists.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from src.train.rerank_mining import kero_hybrid  # noqa: E402
+from src.train.rerank_mining import hybrid_fusion  # noqa: E402
 
 
 def main() -> int:
@@ -48,7 +48,7 @@ def main() -> int:
         for qid, dense in zip(order, dense_lists):
             hits = index.search(queries[qid], {"limit": 50, "showRankingScore": True})["hits"]
             lexical = [(h["item_id"], h["_rankingScore"]) for h in hits]
-            fused = kero_hybrid(dense, lexical, 50, 0.5, 5)
+            fused = hybrid_fusion(dense, lexical, 50, 0.5, 5)
             out.write(json.dumps({"query_id": qid, "retrieved": [{"item_id": i} for i in fused]}) + "\n")
     print(f"wrote {len(order):,} queries to {a.output}")
     return 0

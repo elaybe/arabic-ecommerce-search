@@ -136,7 +136,7 @@ def benchmark_look(lab: Lab, frozen_name: str, run_name: str, model: str, encode
 
 
 def run_name_for(repo_id: str) -> str:
-    """'elaybe/kero-embed-50pct-s42' -> 'kero-embed-50pct-s42' (the part after the owner)."""
+    """'elaybe/qwen06-lora-50pct-s42' -> 'qwen06-lora-50pct-s42' (the part after the owner)."""
     name = str(repo_id).strip().split("/")[-1].split("@")[0]
     if not name:
         raise ValueError(f"cannot derive a run name from {repo_id!r}")
@@ -165,7 +165,7 @@ def run_benchmark(repo_id: str, *, lab: Lab | None = None, revision: str | None 
     about how the numbers are produced: PROTOCOL and the seal are exactly as before.
 
     Args:
-        repo_id: the Hub model repo, for example "elaybe/kero-embed-50pct-s42".
+        repo_id: the Hub model repo, for example "elaybe/qwen06-lora-50pct-s42".
         lab: an existing `Lab` on the benchmark; built from `config` when not given.
         revision: the commit sha to pin; looked up on the Hub when not given.
         name: run name; derived from `repo_id` when not given.

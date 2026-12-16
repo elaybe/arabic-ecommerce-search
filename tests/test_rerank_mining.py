@@ -1,7 +1,7 @@
 import pytest
 
 from src.train.rerank_mining import (MiningConfig, build_mined_groups, dedupe_candidates, groups_to_rows,
-                                     kero_hybrid, load_jsonl, normalize_text, rows_to_groups, save_jsonl)
+                                     hybrid_fusion, load_jsonl, normalize_text, rows_to_groups, save_jsonl)
 
 
 def record(n=12, positive_rank=3, qkey="q1"):
@@ -15,20 +15,20 @@ def record(n=12, positive_rank=3, qkey="q1"):
 
 # ---- fusion ----------------------------------------------------------------------------------
 
-def test_kero_hybrid_protects_lexical_head_and_orders_rest_by_fused_score():
+def test_hybrid_fusion_protects_lexical_head_and_orders_rest_by_fused_score():
     dense = [("d1", 0.9), ("l3", 0.8), ("d2", 0.7)]
     lexical = [("l1", 1.0), ("l2", 0.9), ("l3", 0.5)]
-    out = kero_hybrid(dense, lexical, k=10, alpha=0.5, protect=2)
+    out = hybrid_fusion(dense, lexical, k=10, alpha=0.5, protect=2)
     assert out[:2] == ["l1", "l2"]
     # fused: d1 = 0.5*1.0 = 0.50, l3 = 0.5*0.5 + 0.5*0.0 = 0.25, d2 = 0.0
     assert out[2:] == ["d1", "l3", "d2"]
     assert set(out) == {"l1", "l2", "l3", "d1", "d2"} and len(out) == len(set(out))
 
 
-def test_kero_hybrid_handles_empty_lexical_and_validates_alpha():
-    assert kero_hybrid([("d1", 0.5), ("d2", 0.4)], [], k=5) == ["d1", "d2"]
+def test_hybrid_fusion_handles_empty_lexical_and_validates_alpha():
+    assert hybrid_fusion([("d1", 0.5), ("d2", 0.4)], [], k=5) == ["d1", "d2"]
     with pytest.raises(ValueError):
-        kero_hybrid([], [], alpha=1.5)
+        hybrid_fusion([], [], alpha=1.5)
 
 
 # ---- dedupe ----------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-"""Kero Hybrid top `freeze_top` kept, EX01 reranks the rest of the top 50, full benchmark (E015). CPU only.
+"""Hybrid Fusion top `freeze_top` kept, EX01 reranks the rest of the top 50, full benchmark (E015). CPU only.
 
 Usage:
     python scripts/bench/run_ex01_freeze_top5.py --config configs/bench/ex01-freeze-top5.yaml \

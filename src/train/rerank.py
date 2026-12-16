@@ -1,4 +1,4 @@
-"""Cross-encoder reranker (kero-rerank): LoRA fine-tuning of Qwen3-Reranker on the internal Train split.
+"""Cross-encoder reranker (ce-rerank): LoRA fine-tuning of Qwen3-Reranker on the internal Train split.
 
 Qwen3-Reranker is a causal LM that answers "yes" or "no" to "does this Document meet the Query?".
 The relevance score of a (query, product) pair is logit("yes") - logit("no") at the last position,
@@ -7,7 +7,7 @@ following the official model card.
 Training data (no benchmark data is used):
     - positives: (query, positive product) pairs of the internal Train split
     - negatives per query: the dataset's own hard negatives, plus negatives mined with the dense
-      model (kero-embed) from the Train product pool, excluding that query's known positives
+      model (qwen06-lora) from the Train product pool, excluding that query's known positives
     - Train queries that also occur in the benchmark (after preprocessing) are dropped (leakage)
 
 Loss: listwise softmax cross-entropy over one group = 1 positive + `n_negatives` negatives,

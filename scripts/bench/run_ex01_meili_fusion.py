@@ -1,4 +1,4 @@
-"""EX01 reranker fused with the Meilisearch score over Kero Hybrid's top 50, full benchmark (E014). CPU only.
+"""EX01 reranker fused with the Meilisearch score over Hybrid Fusion's top 50, full benchmark (E014). CPU only.
 
 Reuses the E012 work directory (candidates, EX01 scores, benchmark data, Meilisearch binary). Re-indexes the raw
 corpus with the official keyword setup and asks Meilisearch for the ranking score of every candidate

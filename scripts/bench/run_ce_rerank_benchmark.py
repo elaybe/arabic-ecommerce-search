@@ -1,10 +1,10 @@
-# Kero Rerank (25% adapter) on the FULL BENCHMARK: Kero Hybrid vs. the reranker, paired comparison on the same queries.
+# CE Rerank (25% adapter) on the FULL BENCHMARK: Hybrid Fusion vs. the reranker, paired comparison on the same queries.
 #
 # What this script does (one GPU session, e.g. a Vast.ai RTX 4090 pod, runs top to bottom, never trains anything):
-#   1. Builds Kero Hybrid top-50 for the benchmark queries (kero-embed dense + Meilisearch, CombSUM alpha 0.5,
+#   1. Builds Hybrid Fusion top-50 for the benchmark queries (qwen06-lora dense + Meilisearch, CombSUM alpha 0.5,
 #      protect-top5), exactly as in the Dev runs.
 #   2. Scores those 50 candidates per query with every reranker adapter in ADAPTERS (checkpointed in chunks).
-#   3. Builds three rankings per adapter: reranker alone, and fusion with the Kero Hybrid rank at the single
+#   3. Builds three rankings per adapter: reranker alone, and fusion with the Hybrid Fusion rank at the single
 #      weight chosen on Dev (0.5). No weight is tuned here.
 #   4. Scores every ranking with the benchmark's own evaluate.py (PES R10) through Lab.run (per-query on).
 #   5. Prints paired bootstrap comparisons (same queries, 95% interval of the mean difference).
@@ -27,7 +27,7 @@
 #   BENCH_TIME_BUDGET_H          hard stop in hours (default 6)
 #   BENCH_REHEARSAL              "1": 300 queries, wiring check only, results are not to be reported
 #   BENCH_SHARD                  "k/n": score only every n-th chunk starting at k, push the chunks, skip scoring of
-#                                rankings. Run one process per GPU (KERO_GPU=k), then once more without BENCH_SHARD:
+#                                rankings. Run one process per GPU (LAB_GPU=k), then once more without BENCH_SHARD:
 #                                that run finds every chunk on disk or on HF and only evaluates.
 import os, sys, json, time, signal, gc
 
@@ -37,9 +37,9 @@ GPU_MEMORY_GB = 15 if BASE.startswith("/kaggle") else 24
 # ---- 0. Reuse the setup and the Meilisearch watchdog cells of the training runner --------------------------------
 # Everything before "cell 6" of the runner is setup only (clone, runtime, Meilisearch binary, watchdog retriever).
 _here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
-_runner_path = os.path.join(_here, "..", "vast", "run_kero_rerank_25pct.py")
+_runner_path = os.path.join(_here, "..", "vast", "run_ce_rerank_25pct.py")
 if not os.path.isfile(_runner_path):
-    _runner_path = os.path.join(BASE, "prestoai-arabic-search", "scripts", "vast", "run_kero_rerank_25pct.py")
+    _runner_path = os.path.join(BASE, "prestoai-arabic-search", "scripts", "vast", "run_ce_rerank_25pct.py")
 _src = open(_runner_path, encoding="utf-8").read()
 _setup = _src.split("# ---- cell 6")[0].replace("/workspace", BASE)
 exec(compile(_setup, "runner_setup", "exec"), globals())
@@ -54,7 +54,7 @@ from src.lab.sealed_benchmark import PROTOCOL, paired_compare
 from src.preprocessing import get_preprocessor
 from src.train.finetune import load_trained_model
 from src.train.rerank import Reranker, load_rerank_config
-from src.train.rerank_mining import kero_hybrid
+from src.train.rerank_mining import hybrid_fusion
 
 # ---- 1. Settings --------------------------------------------------------------------------------------------------
 REHEARSAL = os.environ.get("BENCH_REHEARSAL", "0") == "1"
@@ -63,9 +63,9 @@ N_QUERIES = 300 if REHEARSAL else (None if _n in ("all", "0", "") else int(_n))
 BENCH_SEED = int(os.environ.get("BENCH_SEED", "42"))
 FUSION_W = float(os.environ.get("BENCH_FUSION_WEIGHT", "0.5"))
 TIME_BUDGET_S = int(float(os.environ.get("BENCH_TIME_BUDGET_H", "6")) * 3600)
-DEFAULT_ADAPTERS = {"kero-rerank-25pct-s42": {
-    "repo": "elaybe/kero-mining-cache", "repo_type": "dataset",
-    "subfolder": "run25pct_v2/kero-rerank-hybrid-mined/adapter"}}
+DEFAULT_ADAPTERS = {"ce-rerank-25pct-s42": {
+    "repo": "elaybe/mining-cache", "repo_type": "dataset",
+    "subfolder": "run25pct_v2/ce-rerank-hybrid-mined/adapter"}}
 _adapters_file = os.environ.get("BENCH_ADAPTERS_FILE")
 ADAPTERS = (json.load(open(_adapters_file)) if _adapters_file else
             json.loads(os.environ.get("BENCH_ADAPTERS", "null"))) or DEFAULT_ADAPTERS
@@ -73,8 +73,8 @@ _shard = os.environ.get("BENCH_SHARD", "").strip()
 SHARD = tuple(int(x) for x in _shard.split("/")) if _shard else None     # (k, n)
 RETRIEVE_DEPTH, HYBRID_ALPHA, HYBRID_PROTECT = 50, 0.5, 5
 SETTINGS_NAME = "baseline"           # Meilisearch settings, as in the Dev runs (defined in cell 6 of the runner, not exec'd here)
-DENSE_REPO = "elaybe/kero-embed-100pct-s42"
-CACHE_REPO = os.environ.get("HF_CACHE_REPO", "elaybe/kero-mining-cache")
+DENSE_REPO = "elaybe/qwen06-lora-100pct-s42"
+CACHE_REPO = os.environ.get("HF_CACHE_REPO", "elaybe/mining-cache")
 SCORE_CHUNK_QUERIES = 500            # checkpoint granularity (500 queries = 25,000 pairs)
 # Pairs scored per minute: 4,800 was measured on a Kaggle T4; the 24 GB value is an unmeasured guess for an RTX 4090.
 PAIRS_PER_MIN = 4800 if GPU_MEMORY_GB < 20 else 20000
@@ -179,12 +179,12 @@ try:
           f"estimated GPU time: retrieval ~30 min + reranking {est_min:.0f} min per adapter "
           f"= ~{(30 + est_min * len(ADAPTERS)) / 60:.1f} h", flush=True)
 
-    # ---- 3. Kero Hybrid top-50 over the benchmark corpus (cached; a restart reuses it) -------------------------------
+    # ---- 3. Hybrid Fusion top-50 over the benchmark corpus (cached; a restart reuses it) -------------------------------
     hybrid_path = f"{OUT}/hybrid_lists.json"
     if os.path.exists(hybrid_path):
         hybrid = json.load(open(hybrid_path))
-        assert len(hybrid) == n_q, "saved Kero Hybrid lists do not match the current query sample"
-        print(f"reusing saved Kero Hybrid lists for {n_q:,} queries", flush=True)
+        assert len(hybrid) == n_q, "saved Hybrid Fusion lists do not match the current query sample"
+        print(f"reusing saved Hybrid Fusion lists for {n_q:,} queries", flush=True)
     else:
         revision = __import__("huggingface_hub").HfApi(token=os.environ["HF_TOKEN"]).model_info(DENSE_REPO).sha
         dense_model = load_trained_model(DENSE_REPO, PROTOCOL["max_seq_length"], revision=revision)
@@ -206,11 +206,11 @@ try:
         sims = np.einsum("qd,qkd->qk", q_emb, d_emb[rows])
         dense = [[(corpus_ids[r], float(s)) for r, s in zip(rr, ss)] for rr, ss in zip(rows, sims)]
         server.stop()
-        hybrid = [kero_hybrid(d, l, RETRIEVE_DEPTH, HYBRID_ALPHA, HYBRID_PROTECT) for d, l in zip(dense, lexical)]
+        hybrid = [hybrid_fusion(d, l, RETRIEVE_DEPTH, HYBRID_ALPHA, HYBRID_PROTECT) for d, l in zip(dense, lexical)]
         hybrid = [[str(i) for i in ids] for ids in hybrid]
         json.dump(hybrid, open(hybrid_path, "w"))
         json.dump({"dense": dense, "lexical": lexical}, open(f"{OUT}/raw_lists_top{RETRIEVE_DEPTH}.json", "w"))
-        push_to_hf([hybrid_path], "kero hybrid lists")
+        push_to_hf([hybrid_path], "hybrid fusion lists")
         del d_emb, q_emb; gc.collect(); torch.cuda.empty_cache()
     unknown = {i for ids in hybrid for i in ids} - set(corpus_ids)
     assert not unknown, f"{len(unknown)} candidate ids are not in the corpus"
@@ -254,7 +254,7 @@ try:
             out.append([cs[j][0] for j in order])
         return out
 
-    rankings = {"kero-hybrid": hybrid}
+    rankings = {"hybrid-fusion": hybrid}
     for name, spec in ADAPTERS.items():
         scores = score_adapter(name, ADAPTER_DIRS[name])
         push_to_hf([f for f in (os.path.join(OUT, x) for x in os.listdir(OUT)) if f"scores_{name}_" in f],
@@ -279,7 +279,7 @@ try:
     print("results:", json.dumps(summary), flush=True)
 
     # ---- 6. Paired comparisons (same queries, 95% interval of the mean difference) ----------------------------------
-    pairs = [("kero-hybrid", s) for s in rankings if s != "kero-hybrid"]
+    pairs = [("hybrid-fusion", s) for s in rankings if s != "hybrid-fusion"]
     names = list(ADAPTERS)
     for kind in ("rerank", f"fusion-w{FUSION_W}"):
         for i in range(len(names)):

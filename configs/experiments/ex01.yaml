@@ -1,13 +1,13 @@
-# EX01: Kero Rerank trained on Kero Hybrid negatives (Arm B, Presto data as-is, was dropped by the owner, 2026-11-28).
-#   Arm A (kero-hybrid): negatives from the Kero Hybrid top 50 of each Train query, identical texts once per
+# EX01: CE Rerank trained on Hybrid Fusion negatives (Arm B, Presto data as-is, was dropped by the owner, 2026-11-28).
+#   Arm A (hybrid-fusion): negatives from the Hybrid Fusion top 50 of each Train query, identical texts once per
 #                        query, false negatives removed with a teacher (bge-reranker-v2-m3), hardest first, cap 15.
 # Base model, LoRA and optimizer settings, seed 42, 5% of Train queries (D003 split).
-# Evaluation: D003 Dev Blackbox queries whose first relevant product is at Kero Hybrid rank 11..50 (D005 error).
+# Evaluation: D003 Dev Blackbox queries whose first relevant product is at Hybrid Fusion rank 11..50 (D005 error).
 experiment: EX01
 split_config: configs/data/internal_split.yaml
 rerank:                           # src.train.rerank.RerankConfig, shared by both arms (n_negatives, mined_depth and
                                   # max_dataset_negatives keep their defaults and are not used by EX01)
-  name: kero-rerank-ex01
+  name: ce-rerank-ex01
   model: Qwen/Qwen3-Reranker-0.6B
   sample_frac: 0.05
   seed: 42
@@ -23,21 +23,21 @@ rerank:                           # src.train.rerank.RerankConfig, shared by bot
   score_batch_size: 128
   rerank_depth: 50
 arm_a:
-  run_id: kero-rerank-ex01a-5pct-s42
+  run_id: ce-rerank-ex01a-5pct-s42
   first_stage_depth: 50
   teacher: BAAI/bge-reranker-v2-m3
   teacher_max_length: 256
   teacher_margin: 0.0             # drop a negative scored >= (positive score - margin) by the teacher
-  max_negatives: 7                # hardest (Kero Hybrid rank) survivors kept per group
+  max_negatives: 7                # hardest (Hybrid Fusion rank) survivors kept per group
 eval:
-  dev_cache: d003-dev-baseline    # Kero Hybrid top 50 per Dev query, in the HF dataset elaybe/kero-mining-cache
+  dev_cache: d003-dev-baseline    # Hybrid Fusion top 50 per Dev query, in the HF dataset elaybe/mining-cache
   dev_exam_fingerprint: 6ed3a9dbea34
   eyeball_query_frac: 0.05
   first_rank_min: 11
   first_rank_max: 50
   bootstrap_resamples: 2000
 live:                             # scripts/train_ex01.py (Kaggle): watch the run while it trains
-  training_rows: ex01/train_rows_arm_a.jsonl.gz   # Arm A data built on Vast (HF dataset elaybe/kero-mining-cache)
+  training_rows: ex01/train_rows_arm_a.jsonl.gz   # Arm A data built on Vast (HF dataset elaybe/mining-cache)
   eval_every: 200                 # optimizer steps between live Dev evaluations
   live_queries: 300               # per live slice: "fix" (Hybrid rank 11..50) and "keep" (Hybrid rank 1..10)
   checkpoint_every: 200           # optimizer steps between adapter checkpoints pushed to HF

@@ -1,13 +1,13 @@
-"""Builds the Eyeball review sheet for Kero Hybrid on the D003 Dev (decision D005). CPU only, no network.
+"""Builds the Eyeball review sheet for Hybrid Fusion on the D003 Dev (decision D005). CPU only, no network.
 
 Inputs (outputs of the Dev baseline run):
-    per_query_kero_hybrid.jsonl.gz   one row per Dev query: qkey, query, relevant (corpus ids), top50
+    per_query_hybrid_fusion.jsonl.gz   one row per Dev query: qkey, query, relevant (corpus ids), top50
     corpus.jsonl.gz                  item_id -> product text
 
 Eyeball membership uses the same seeded hash as src/data/internal_split.py, so the sheet matches the split:
     eyeball  <=>  sha256-uniform(qkey, seed * 1000 + 4) < eyeball_query_frac
 
-Error (D005): the first relevant product sits at rank 11..50 of the Kero Hybrid list (the part a reranker
+Error (D005): the first relevant product sits at rank 11..50 of the Hybrid Fusion list (the part a reranker
 can fix). Queries with no relevant product in the top 50 are counted but not put in the sheet.
 
 Usage:
@@ -76,7 +76,7 @@ def main() -> None:
             errors.append((r, rank))
 
     errors.sort(key=lambda t: t[0]["qkey"])          # stable, not ordered by any score
-    fields = ["n", "query", "first_correct_rank", "correct_products", "kero_hybrid_top10",
+    fields = ["n", "query", "first_correct_rank", "correct_products", "hybrid_fusion_top10",
               "error_category", "mislabeled", "comments"]
     with open(out / "eyeball_review.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
@@ -90,7 +90,7 @@ def main() -> None:
                 "query": r["query"],
                 "first_correct_rank": rank,
                 "correct_products": "\n".join(text[i] for i in sorted(rel)),
-                "kero_hybrid_top10": "\n".join(top),
+                "hybrid_fusion_top10": "\n".join(top),
                 "error_category": "", "mislabeled": "", "comments": "",
             })
 

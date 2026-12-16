@@ -1,12 +1,12 @@
-"""Hard-negative mining for kero-rerank from the outputs of Kero Hybrid.
+"""Hard-negative mining for ce-rerank from the outputs of Hybrid Fusion.
 
-Why: a reranker should train on the mistakes the first stage really makes. Kero Hybrid is the first
-stage (Meilisearch + kero-embed, score fusion with the top Meilisearch results protected), so its top-50
+Why: a reranker should train on the mistakes the first stage really makes. Hybrid Fusion is the first
+stage (Meilisearch + qwen06-lora, score fusion with the top Meilisearch results protected), so its top-50
 list for a Train query is the natural source of "hard" negatives.
 
 The work is split in two on purpose:
 
-    1. retrieve  (slow, needs Meilisearch and the dense model): the top-N Kero Hybrid list per Train query
+    1. retrieve  (slow, needs Meilisearch and the dense model): the top-N Hybrid Fusion list per Train query
                  is saved once as raw `records`.
     2. select    (instant, pure Python, this module): turn records into training groups. Changing the
                  selection strategy never needs a new retrieval.
@@ -14,7 +14,7 @@ The work is split in two on purpose:
 A record is a dict:
     {"qkey": str, "query": str, "pos_keys": [str], "pos_texts": [str],
      "dataset_neg_texts": [str],                       # the dataset's own hard negatives (optional use)
-     "candidates": [[item_id, text], ...]}             # Kero Hybrid order, best first
+     "candidates": [[item_id, text], ...]}             # Hybrid Fusion order, best first
 
 A group is {"query": str, "docs": [positive, neg_1, ..., neg_n]}, the positive first, which is what
 `src.train.rerank.train_reranker` expects.
@@ -37,7 +37,7 @@ MISSING_POSITIVE = ("inject", "skip")
 
 
 # ---------------------------------------------------------------------------------------------
-# Kero Hybrid fusion (pure copy of the validated recipe: protect-top5, CombSUM alpha 0.5)
+# Hybrid Fusion fusion (pure copy of the validated recipe: protect-top5, CombSUM alpha 0.5)
 # ---------------------------------------------------------------------------------------------
 
 def _minmax(pairs: list[tuple[str, float]]) -> dict[str, float]:
@@ -49,9 +49,9 @@ def _minmax(pairs: list[tuple[str, float]]) -> dict[str, float]:
     return {i: ((s - lo) / (hi - lo) if hi > lo else 1.0) for i, s in pairs}
 
 
-def kero_hybrid(dense_pairs: list[tuple[str, float]], lexical_pairs: list[tuple[str, float]],
+def hybrid_fusion(dense_pairs: list[tuple[str, float]], lexical_pairs: list[tuple[str, float]],
                 k: int = 50, alpha: float = 0.5, protect: int = 5) -> list[str]:
-    """Kero Hybrid ranking: the lexical top-`protect` stay in place, the rest is ordered by CombSUM.
+    """Hybrid Fusion ranking: the lexical top-`protect` stay in place, the rest is ordered by CombSUM.
 
     fused = alpha * dense_norm + (1 - alpha) * lexical_norm, items missing from a list score 0 there.
     Both inputs are (item_id, score) lists, best first. Ties break by item_id for determinism.
@@ -242,9 +242,9 @@ def teacher_pairs(records: list[dict]) -> list[tuple[str, str]]:
 
 def build_filtered_groups(records: list[dict], teacher: dict, max_negatives: int = 15,
                           margin: float = 0.0) -> tuple[list[dict], dict]:
-    """Arm A of EX01: Kero Hybrid candidates, deduplicated, filtered by a teacher, hardest first, capped.
+    """Arm A of EX01: Hybrid Fusion candidates, deduplicated, filtered by a teacher, hardest first, capped.
 
-    One group per (query, positive). The candidates are the Kero Hybrid list in rank order (rank = hardness).
+    One group per (query, positive). The candidates are the Hybrid Fusion list in rank order (rank = hardness).
     Steps: drop the positives and texts identical to them, keep one candidate per normalized text, then drop
     every negative the teacher scores at or above (positive score - margin): such a "negative" is most likely an
     unlabeled relevant product (a false negative). The first `max_negatives` survivors are kept; a group with

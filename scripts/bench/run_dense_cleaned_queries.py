@@ -1,6 +1,6 @@
-# kero-embed dense top-50 on the full benchmark, original queries vs. filler-cleaned queries.
+# qwen06-lora dense top-50 on the full benchmark, original queries vs. filler-cleaned queries.
 #
-# Encodes the benchmark corpus once with kero-embed-100pct-s42 (same preprocessing and model as the bench_all_s42
+# Encodes the benchmark corpus once with qwen06-lora-100pct-s42 (same preprocessing and model as the bench_all_s42
 # run), then the queries twice: as they are, and with the words in configs/bench/filler_words.txt removed (a query
 # made only of filler words is kept as it is). Saves both dense top-50 lists with scores and pushes them to the
 # cache dataset repo under bench_dense_cleaned/. Fusion with Meilisearch and evaluation run on CPU afterwards.
@@ -9,7 +9,7 @@ import os, json, time, gc
 
 BASE = "/kaggle/working" if os.path.isdir("/kaggle/working") else "/workspace"
 _here = os.path.dirname(os.path.abspath(__file__))
-_src = open(os.path.join(_here, "..", "vast", "run_kero_rerank_25pct.py"), encoding="utf-8").read()
+_src = open(os.path.join(_here, "..", "vast", "run_ce_rerank_25pct.py"), encoding="utf-8").read()
 exec(compile(_src.split("# ---- cell 6")[0].replace("/workspace", BASE), "runner_setup", "exec"), globals())
 
 import numpy as np
@@ -20,8 +20,8 @@ from src.lab.sealed_benchmark import PROTOCOL
 from src.preprocessing import get_preprocessor
 from src.train.finetune import load_trained_model
 
-DENSE_REPO = "elaybe/kero-embed-100pct-s42"
-CACHE_REPO = os.environ.get("HF_CACHE_REPO", "elaybe/kero-mining-cache")
+DENSE_REPO = "elaybe/qwen06-lora-100pct-s42"
+CACHE_REPO = os.environ.get("HF_CACHE_REPO", "elaybe/mining-cache")
 DEPTH = 50
 OUT = f"{BASE}/bench_dense_cleaned"
 os.makedirs(OUT, exist_ok=True)

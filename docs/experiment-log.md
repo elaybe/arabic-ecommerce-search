@@ -392,22 +392,22 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 - Status: done (single seed; one sealed look, taken 2026-11-16 09:52 UTC)
 - Question: how much does doubling the training sample (25% -> 50% of Train queries) move the external
   yardstick, and against Presto's published fine-tune? (D002: the benchmark compares, it never chooses.)
-- Model: `kero-embed-50pct-s42` (seed 42, 50% of Train queries), Hub repo `elaybe/kero-embed-50pct-s42`,
-  revision `342c4afd5e996e15704a7f6c1b509e784f5445ed`, frozen as `kero-embed-50pct-s42-hub`
+- Model: `qwen06-lora-50pct-s42` (seed 42, 50% of Train queries), Hub repo `elaybe/qwen06-lora-50pct-s42`,
+  revision `342c4afd5e996e15704a7f6c1b509e784f5445ed`, frozen as `qwen06-lora-50pct-s42-hub`
   (frozen config hash `f740e85432`). Naming: from this entry on, runs carry the lab name, not the base
-  model (`kero-embed-<sample>-s<seed>`); the base model lives in the model card. Earlier names are kept
+  model (`qwen06-lora-<sample>-s<seed>`); the base model lives in the model card. Earlier names are kept
   as they were, because the seal binds a frozen name to the look that was taken under it.
 - Protocol: identical to E007 (`src/lab/sealed_benchmark.py`, protocol hash `8c646210d6`): all 29,014
   judged queries, 107,041 products, level0, max_seq_length 128, left padding, top 50, cutoffs 10/20/50,
   scored by the benchmark's own `evaluate.py` with `--per-query`. Run record `bcfdf7a4cc`, git `e975b14`,
   104 s. Taken with the new `run_benchmark` one-call path, which only fills in the bookkeeping (revision
   lookup, run name, dirty-tree check, freeze, export); the computation is the same code as E007.
-- Rehearsal before the look: `rehearsal-kero-embed-50pct-s42`, 300 queries, unsealed, only to confirm that
+- Rehearsal before the look: `rehearsal-qwen06-lora-50pct-s42`, 300 queries, unsealed, only to confirm that
   the Hub weights load and are trained (the October failure mode was a silently untrained reload). Its
   numbers are not a result and are not reported.
 - Result A (Delta = 50% minus Presto; paired bootstrap on queries, 2,000 resamples, seed 42):
 
-  | Metric | Presto fine-tune | `kero-embed-50pct-s42` | Delta | Relative | CI95 |
+  | Metric | Presto fine-tune | `qwen06-lora-50pct-s42` | Delta | Relative | CI95 |
   |---|---|---|---|---|---|
   | nDCG@10 | 0.4697 | 0.5092 | +0.0395 | +8.4% | +0.0366 to +0.0423 |
   | Recall@10 | 0.4081 | 0.4419 | +0.0338 | +8.3% | +0.0308 to +0.0366 |
@@ -448,9 +448,9 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 - Status: done (single seed; one sealed look, taken 2026-11-18 12:40 UTC)
 - Question: E008 showed the gain per doubling shrinking. Does the last doubling (50% -> 100% of Train
   queries) still move the external yardstick?
-- Model: `kero-embed-100pct-s42` (seed 42, all 142,335 Train queries, 211,607 rows), Hub repo
-  `elaybe/kero-embed-100pct-s42`, revision `ac065460627a7798414175336ae2179aa03b209c`, frozen as
-  `kero-embed-100pct-s42-hub`. Trained 6,613 steps in about 2 h 50 min on one T4.
+- Model: `qwen06-lora-100pct-s42` (seed 42, all 142,335 Train queries, 211,607 rows), Hub repo
+  `elaybe/qwen06-lora-100pct-s42`, revision `ac065460627a7798414175336ae2179aa03b209c`, frozen as
+  `qwen06-lora-100pct-s42-hub`. Trained 6,613 steps in about 2 h 50 min on one T4.
 - Protocol: identical to E007 and E008 (protocol hash `8c646210d6`): all 29,014 judged queries,
   107,041 products, level0, max_seq_length 128, left padding, top 50, cutoffs 10/20/50, scored by the
   benchmark's own `evaluate.py --per-query`. Run record `078d2b0f85`, git `0023a55`, tree clean (the
@@ -495,7 +495,7 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 - Status: decided and implemented in `src/data/internal_split.py` + `configs/data/internal_split.yaml`
   (Eyeball share and expected fingerprint still open). The D001 layout moved to
   `src/data/internal_split_d001.py` + `configs/data/internal_split_d001.yaml`; D001-era code paths
-  (screening, internal lab, Kero Rerank 25% script) point there so old results stay reproducible.
+  (screening, internal lab, CE Rerank 25% script) point there so old results stay reproducible.
 - Supersedes: D001 (split layout). D002 still holds.
 - Why: competition rules 4a/4b allow the official test split of `prestoai/arabic-ecom-data` (it is training
   data, not benchmark data). The D001 Dev did not resemble the benchmark: 33,426 vs 107,041 products in the
@@ -519,20 +519,20 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 - Decision: Dev corpus = every Dev product + every Train product as distractors (no sampling), which is the
   largest corpus the allowed data gives (expected about 70k products, smaller than the benchmark's 107,041;
   matching the benchmark size is not a goal). Built with `build_dev_exam(frame, n_distractors=all)`.
-- First use: `scripts/vast/run_dev_baseline_d003.py` measures Kero Hybrid on this exam (the new baseline).
+- First use: `scripts/vast/run_dev_baseline_d003.py` measures Hybrid Fusion on this exam (the new baseline).
 - Refs: D003; competition rule 4b
 
 ### D005 - Eyeball / Blackbox split of the D003 Dev and the error definition (preliminary)
 - Date: 2026-11-27
 - Status: decided (preliminary, accepted by the owner to keep moving; revisit after the first review)
-- Baseline it is sized from (Kero Hybrid on the D003 Dev, D004 corpus of 70,609 products, 16,548 queries,
+- Baseline it is sized from (Hybrid Fusion on the D003 Dev, D004 corpus of 70,609 products, 16,548 queries,
   split fingerprint `62396a650007`, exam fingerprint `6ed3a9dbea34`):
   nDCG@10 0.5650, MRR@10 0.5239, Recall@10 0.7207, Recall@20 0.7844, Recall@50 0.8492.
-  For reference on the same exam: kero-embed alone nDCG@10 0.6208, Meilisearch alone 0.4137. These system
-  rankings are the reverse of the benchmark (E009: kero-embed 0.5090; Meilisearch baseline 0.6241), which is
+  For reference on the same exam: qwen06-lora alone nDCG@10 0.6208, Meilisearch alone 0.4137. These system
+  rankings are the reverse of the benchmark (E009: qwen06-lora 0.5090; Meilisearch baseline 0.6241), which is
   the Dev/benchmark distribution mismatch measured directly. The Dev is therefore NOT used to choose the
-  first stage; Kero Hybrid stays the first stage.
-- Error definition: the first relevant product sits at rank 11..50 of Kero Hybrid (the part a reranker can
+  first stage; Hybrid Fusion stays the first stage.
+- Error definition: the first relevant product sits at rank 11..50 of Hybrid Fusion (the part a reranker can
   fix). Queries with no relevant product in the top 50 are a retrieval problem and are out of scope here.
 - Size: error rate ~ 0.8492 - 0.7207 = 0.1285, so ~100 errors need ~778 queries; `eyeball_query_frac = 0.05`
   (about 827 queries). Assigned per query by the seeded hash in `src/data/internal_split.py`
@@ -545,8 +545,8 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 - Date: 2026-11-29
 - Status: withdrawn by the owner the same day (2026-11-29). The rule stands again: Dev for decisions, the
   benchmark is the final test only. Kept here as a record.
-- Context: the D003 Dev and the benchmark disagree. D005 already showed reversed first-stage rankings (kero-embed
-  vs Meilisearch). EX01 repeated it for the reranker: estimated Dev Recall@10 +0.021 over Kero Hybrid, benchmark
+- Context: the D003 Dev and the benchmark disagree. D005 already showed reversed first-stage rankings (qwen06-lora
+  vs Meilisearch). EX01 repeated it for the reranker: estimated Dev Recall@10 +0.021 over Hybrid Fusion, benchmark
   -0.036 (29,014 queries).
 - Options: (a) keep the Dev for decisions and the benchmark as final test; (b) decide on the benchmark directly.
 - Trade-off: (b) measures what the challenge measures; it leaves no untouched final test, so repeated choices on
@@ -557,27 +557,27 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   benchmark. Train stays as it is.
 - Refs: D003, D005, EX01
 
-### EX01 - Kero Rerank training data: Kero Hybrid negatives vs Presto data as-is
+### EX01 - CE Rerank training data: Hybrid Fusion negatives vs Presto data as-is
 - Date: 2026-11-28
 - Status: done (Arm A, Kaggle T4, 2026-11-28). Arm B dropped by the owner on 2026-11-28 (see Decision).
-- Hypothesis (owner): a reranker trained on negatives mined from Kero Hybrid outputs, cleaned with
+- Hypothesis (owner): a reranker trained on negatives mined from Hybrid Fusion outputs, cleaned with
   bge-reranker-v2-m3, ranks the correct product higher than one trained on the provided data as-is.
-- Change: training data source only. Arm A = Kero Hybrid top 50, identical texts once per query, negatives the
+- Change: training data source only. Arm A = Hybrid Fusion top 50, identical texts once per query, negatives the
   teacher scores at or above the positive removed, at most 7 (hardest first). Arm B = the dataset's
   (query, positive, hard negative) rows as-is (one negative per row; rows without a negative give no signal).
   The amount of training signal differs between the arms by design: the owner treats the single negative per
   row as a property of the provided data, so it is part of what is compared.
 - Setup: D003 split, the same 5% of Train queries (seeded hash, benchmark queries removed), Qwen3-Reranker-0.6B
   + LoRA, seed 42, `configs/experiments/ex01.yaml`, `scripts/vast/run_ex01.py` on 1x RTX 4090.
-  Eval: Dev Blackbox queries whose first relevant product is at Kero Hybrid rank 11..50 (D005 error), scored
+  Eval: Dev Blackbox queries whose first relevant product is at Hybrid Fusion rank 11..50 (D005 error), scored
   with Recall@10, nDCG@10, MRR@10; paired bootstrap CI of the difference and exact McNemar on hit@10.
 - Owner choices (2026-11-28): 5% of Train (fast experiment), same base model for both arms with bge as the
   filter only, ranks 11..50 only, Vast.ai 4090, Presto data as-is, cap 15 negatives, then cap 7 (2026-11-28, to halve the training time).
-- Result (run `kero-rerank-ex01a-5pct-s42`, Kaggle T4, 936 steps, 14,966 groups, 152 min training, final loss
+- Result (run `ce-rerank-ex01a-5pct-s42`, Kaggle T4, 936 steps, 14,966 groups, 152 min training, final loss
   0.598, no skipped steps). Dev, 1,866 fix queries (Hybrid rank 11..50) and an equal seeded sample of keep queries
   (Hybrid rank 1..10), paired bootstrap 95% CI of the difference:
 
-  | Subset | Metric | Kero Hybrid | Kero Rerank | Diff (95% CI) |
+  | Subset | Metric | Hybrid Fusion | CE Rerank | Diff (95% CI) |
   |---|---|---|---|---|
   | fix | Recall@10 | 0.000 | 0.5398 | +0.540 (0.517, 0.561) |
   | fix | nDCG@10 | 0.000 | 0.3433 | +0.343 (0.326, 0.359) |
@@ -588,20 +588,20 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   Weighted full-Dev Recall@10 estimate (fix ~11.9%, keep ~74% of the 16,548 Dev queries; the rest is unchanged):
   ~0.742 vs 0.7207 (+0.021, about +0.010 to +0.032). An estimate, not a full-Dev run.
   Live curve (300 + 300 queries): fix R@10 0.478 / 0.528 / 0.534 / 0.539 / 0.556 / 0.542 at steps 1 / 200 / 400 /
-  600 / 800 / 936. Adapter: Kaggle notebook output `kero-rerank-ex01`; the in-run HF upload failed
+  600 / 800 / 936. Adapter: Kaggle notebook output `ce-rerank-ex01`; the in-run HF upload failed
   (stdout Tee had no `isatty`; fixed), copied by `notebooks/kaggle_ex01_push.ipynb`.
-- Benchmark (all 29,014 queries, `notebooks/kaggle_bench_ex01.ipynb`, 2x T4 sharded, 2026-11-29; paired bootstrap 95% CI vs Kero Hybrid):
+- Benchmark (all 29,014 queries, `notebooks/kaggle_bench_ex01.ipynb`, 2x T4 sharded, 2026-11-29; paired bootstrap 95% CI vs Hybrid Fusion):
 
   | System | Recall@10 | nDCG@10 | MRR@10 |
   |---|---|---|---|
-  | Kero Hybrid | 0.5189 | 0.6240 | 0.7477 |
+  | Hybrid Fusion | 0.5189 | 0.6240 | 0.7477 |
   | EX01 rerank alone | 0.4826 (-0.0363, -0.039..-0.033) | 0.5717 | 0.6962 |
   | 25% rerank alone (earlier) | 0.4694 (-0.0495) | 0.5586 | 0.6787 |
   | EX01 fusion w0.5 with Hybrid rank | 0.5250 (+0.0061, +0.005..+0.008) | 0.6191 (-0.0049) | 0.7462 |
   | 25% fusion w0.5 | 0.5196 (+0.0007, n.s.) | 0.6186 | 0.7472 |
 
   EX01 data beats the earlier 25% reranker data (+0.013 Recall@10 alone, +0.005 in fusion) with 5x fewer queries.
-  The reranker alone still loses to Kero Hybrid on the benchmark although the Dev estimate was positive: Dev and the
+  The reranker alone still loses to Hybrid Fusion on the benchmark although the Dev estimate was positive: Dev and the
   benchmark disagree. Only fusion beats Hybrid on Recall@10, by a small margin, and loses a little nDCG@10.
 - Decision: pending (owner).
 - Follow-up (owner idea, 2026-11-30): cap identical product names (normalized) at 3 in the top 10, cap fixed in
@@ -615,7 +615,7 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   w 0.2 improves both (+0.0065 R@10, +0.0095 nDCG@10); w 0.3 is best on R@10 (+0.0087).
 - Decision (owner, 2026-11-28, before any run): drop Arm B. Only 12.5% of Train rows (47,347 of 377,032) carry a
   hard negative and each carries one, so most of the provided data gives no reranker training signal. EX01
-  continues with Arm A only, compared against Kero Hybrid on the same Dev subset (paired bootstrap).
+  continues with Arm A only, compared against Hybrid Fusion on the same Dev subset (paired bootstrap).
 
 ### E010 - Official Meilisearch keyword-only baseline, reproduced on the benchmark
 - Date: 2026-11-30
@@ -627,32 +627,32 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   searchable=[name], filterable=[item_id], everything else Meilisearch defaults; Meilisearch v1.15.2; top 50.
   Entry point: `scripts/bench/run_meili_official_keyword.py`.
 - Result (official `evaluate.py`, 29,014 queries): nDCG@10 0.6458, Recall@10 0.5169, MRR@10 0.7706,
-  Recall@50 0.7031. Reproduced twice with identical numbers. Scorer check: the saved Kero Hybrid top 10
+  Recall@50 0.7031. Reproduced twice with identical numbers. Scorer check: the saved Hybrid Fusion top 10
   scores nDCG@10 0.6240 with the same scorer, matching the known value.
 - Leakage: the run reads only the corpus and the queries; qrels are read only by `evaluate.py`. No training,
   no tuning, no settings chosen from benchmark results.
-- Reading: raw Meilisearch beats our tuned Meilisearch (0.600) and Kero Hybrid (0.624). Recall@10 is about
-  the same as Kero Hybrid (0.517 vs 0.519); the gain is ordering (MRR@10 0.771 vs 0.748). The cause of the drop
+- Reading: raw Meilisearch beats our tuned Meilisearch (0.600) and Hybrid Fusion (0.624). Recall@10 is about
+  the same as Hybrid Fusion (0.517 vs 0.519); the gain is ordering (MRR@10 0.771 vs 0.748). The cause of the drop
   in our setup (preprocessing, searchCutoffMs, or Meilisearch version) is not yet measured.
 - Decision: kept as the Meilisearch reference for the benchmark (owner, 2026-11-30). Run file and report are
   not on HF yet (the session token is read-only).
 
-### E011 - Kero Hybrid with the official keyword-only Meilisearch, on the benchmark
+### E011 - Hybrid Fusion with the official keyword-only Meilisearch, on the benchmark
 - Date: 2026-11-30
-- Change (one): the lexical half of Kero Hybrid is the E010 Meilisearch (raw text, defaults, v1.15.2) instead
-  of the `baseline` settings on level0 text. Dense lists (kero-embed-100pct-s42) are the saved ones from the
+- Change (one): the lexical half of Hybrid Fusion is the E010 Meilisearch (raw text, defaults, v1.15.2) instead
+  of the `baseline` settings on level0 text. Dense lists (qwen06-lora-100pct-s42) are the saved ones from the
   bench_all_s42 run, reused unchanged; fusion unchanged (CombSUM alpha 0.5, lexical top 5 kept, depth 50).
-- Check: recomputing Kero Hybrid from the saved raw lists reproduces the saved run exactly (29,014 / 29,014);
+- Check: recomputing Hybrid Fusion from the saved raw lists reproduces the saved run exactly (29,014 / 29,014);
   the new lexical lists equal the E010 run exactly (29,014 / 29,014).
 - Result (official `evaluate.py`, 29,014 queries):
 
   | System | nDCG@10 | Recall@10 | MRR@10 | Recall@50 |
   |---|---|---|---|---|
-  | Kero Hybrid (old Meilisearch) | 0.6240 | 0.5189 | 0.7477 | - |
+  | Hybrid Fusion (old Meilisearch) | 0.6240 | 0.5189 | 0.7477 | - |
   | Meilisearch alone (E010) | 0.6458 | 0.5169 | 0.7706 | 0.7031 |
-  | Kero Hybrid (new Meilisearch) | 0.6485 | 0.5282 | 0.7742 | 0.7372 |
+  | Hybrid Fusion (new Meilisearch) | 0.6485 | 0.5282 | 0.7742 | 0.7372 |
 
-- Entry point: `scripts/bench/run_kero_hybrid_official_meili.py`. Benchmark is the final test; this was not
+- Entry point: `scripts/bench/run_hybrid_fusion_official_meili.py`. Benchmark is the final test; this was not
   decided on Dev. Decision: pending (owner).
 - Alpha sweep (asked by the owner, 2026-11-30; on the benchmark, so it describes rather than tunes;
   lexical top 5 kept throughout; alpha = dense weight):
@@ -666,9 +666,9 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 
   The current alpha 0.5 is already the best on nDCG@10 and Recall@10; the curve is flat (0.640-0.649).
 
-### E012 - EX01 reranker fused with Kero Hybrid on the official Meilisearch, on the benchmark
+### E012 - EX01 reranker fused with Hybrid Fusion on the official Meilisearch, on the benchmark
 - Date: 2026-11-30
-- Change (one): candidates are the E011 Kero Hybrid top 50; EX01 (kero-rerank-ex01a-5pct-s42) scores fused with the
+- Change (one): candidates are the E011 Hybrid Fusion top 50; EX01 (ce-rerank-ex01a-5pct-s42) scores fused with the
   hybrid rank (min-max reranker score, linear rank score). Saved EX01 scores reused; 183,047 new pairs scored on
   Kaggle T4 x2 (28 min). Entry point: `scripts/bench/run_ex01_fusion_official_meili.py`.
 - Result (official `evaluate.py`, 29,014 queries; weights describe, they do not tune):
@@ -684,16 +684,16 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
 - Reading: w=0 reproduces E011. EX01 adds at most +0.002 nDCG@10; higher weights raise Recall@10 but lower nDCG@10.
 - Decision: pending (owner).
 
-### E013 - EX01 reranker on Kero Hybrid's top 10 only, on the benchmark
+### E013 - EX01 reranker on Hybrid Fusion's top 10 only, on the benchmark
 - Date: 2026-12-01
-- Change (one): rerank depth 10 instead of 50; ranks 11-50 keep the Kero Hybrid order. Same candidates and saved
+- Change (one): rerank depth 10 instead of 50; ranks 11-50 keep the Hybrid Fusion order. Same candidates and saved
   EX01 scores as E012 (no GPU). Entry point: `scripts/bench/run_ex01_rerank_top10.py`, config
   `configs/bench/ex01-rerank-top10.yaml`, Kaggle notebook e013-ex01-rerank-top10 (CPU, ~1 min).
 - Result (official `evaluate.py`, 29,014 queries; weights describe, they do not tune):
 
   | EX01 weight (inside top 10) | nDCG@10 | Recall@10 | MRR@10 |
   |---|---|---|---|
-  | 0.0 (Kero Hybrid) | 0.6485 | 0.5282 | 0.7742 |
+  | 0.0 (Hybrid Fusion) | 0.6485 | 0.5282 | 0.7742 |
   | 0.1 | 0.6486 | 0.5282 | 0.7750 |
   | 0.2 | 0.6480 | 0.5282 | 0.7768 |
   | 0.3 | 0.6470 | 0.5282 | 0.7790 |
@@ -704,7 +704,7 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   order loses 0.036. The small E012 gain (0.6504) came from items pulled in from ranks 11-50, not from reordering.
 - Decision: pending (owner).
 
-### E014 - EX01 reranker fused with the Meilisearch score over Kero Hybrid's top 50, on the benchmark
+### E014 - EX01 reranker fused with the Meilisearch score over Hybrid Fusion's top 50, on the benchmark
 - Date: 2026-12-01
 - Change (one): in E012's fusion, the hybrid rank is replaced by the Meilisearch ranking score of each candidate
   (official keyword setup, filter on the candidate ids; 1,019,646 of 1,450,700 candidates matched, the rest get 0).
@@ -721,19 +721,19 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   | 0.7 | 0.6072 | 0.5112 | 0.7316 |
   | 1.0 (EX01 only) | 0.5743 | 0.4842 | 0.6988 |
 
-- Reading: every weight is below Kero Hybrid (0.6485) and E012 (0.6504). Meilisearch scores bunch near the top, so
+- Reading: every weight is below Hybrid Fusion (0.6485) and E012 (0.6504). Meilisearch scores bunch near the top, so
   after min-max a small reranker weight already reorders most lists. The hybrid rank (E012) remains the better partner.
 - Decision: pending (owner).
 
-### E015 - Kero Hybrid top 5 kept, EX01 reranks ranks 6-50, on the benchmark
+### E015 - Hybrid Fusion top 5 kept, EX01 reranks ranks 6-50, on the benchmark
 - Date: 2026-12-01
-- Change (one): as E012, but the Kero Hybrid top 5 is frozen; fusion (min-max EX01 + linear hybrid rank) only
+- Change (one): as E012, but the Hybrid Fusion top 5 is frozen; fusion (min-max EX01 + linear hybrid rank) only
   reorders ranks 6-50. Entry point `scripts/bench/run_ex01_freeze_top5.py`, config `configs/bench/ex01-freeze-top5.yaml`.
   Kaggle CPU ~1 min. Weights describe, they do not tune.
 
   | EX01 weight (ranks 6-50) | nDCG@10 | Recall@10 | MRR@10 |
   |---|---|---|---|
-  | 0.0 (Kero Hybrid) | 0.6485 | 0.5282 | 0.7742 |
+  | 0.0 (Hybrid Fusion) | 0.6485 | 0.5282 | 0.7742 |
   | 0.1 | 0.6492 | 0.5299 | 0.7746 |
   | 0.2 | 0.6501 | 0.5318 | 0.7749 |
   | 0.3 | 0.6503 | 0.5326 | 0.7751 |
@@ -742,10 +742,10 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   | 1.0 | 0.6444 | 0.5186 | 0.7749 |
 
 - Reading: same best nDCG@10 as E012 (0.6503 vs 0.6504) with slightly higher Recall@10 (0.5326 vs 0.5299), and a
-  flat, stable curve from 0.2 to 0.5. Gain over Kero Hybrid stays small (+0.002 nDCG@10, +0.004 Recall@10).
+  flat, stable curve from 0.2 to 0.5. Gain over Hybrid Fusion stays small (+0.002 nDCG@10, +0.004 Recall@10).
 - Decision: pending (owner).
 
-### EX02 - Query cleaning (filler words, spelling) on the official Meilisearch and Kero Hybrid
+### EX02 - Query cleaning (filler words, spelling) on the official Meilisearch and Hybrid Fusion
 - Date: 2026-12-01
 - Hypothesis: about 20% of query tokens appear in no product name (filler words such as للدار, أبي, عطيني, and
   spellings such as نساييه/نسائية); removing or mapping them helps the lexical search.
@@ -763,18 +763,18 @@ config-driven runs, records, official scoring, seeds, comparability and caching)
   | Meilisearch, spelling | 0.6458 | 0.5169 | 0.7706 | 0.7031 |
   | Meilisearch, filler removed | 0.6729 | 0.5421 | 0.8018 | 0.7393 |
   | Meilisearch, both | 0.6729 | 0.5421 | 0.8018 | 0.7393 |
-  | kero-embed alone, original | 0.5090 | 0.4423 | 0.6179 | 0.6659 |
-  | kero-embed alone, filler removed | 0.5140 | 0.4479 | 0.6241 | 0.6764 |
-  | Kero Hybrid, both original (E011) | 0.6485 | 0.5283 | 0.7742 | 0.7371 |
-  | Kero Hybrid, dense cleaned only | 0.6493 | 0.5298 | 0.7748 | 0.7421 |
-  | Kero Hybrid, Meilisearch cleaned only | 0.6709 | 0.5459 | 0.8027 | 0.7580 |
-  | Kero Hybrid, both cleaned | 0.6711 | 0.5466 | 0.8029 | 0.7601 |
+  | qwen06-lora alone, original | 0.5090 | 0.4423 | 0.6179 | 0.6659 |
+  | qwen06-lora alone, filler removed | 0.5140 | 0.4479 | 0.6241 | 0.6764 |
+  | Hybrid Fusion, both original (E011) | 0.6485 | 0.5283 | 0.7742 | 0.7371 |
+  | Hybrid Fusion, dense cleaned only | 0.6493 | 0.5298 | 0.7748 | 0.7421 |
+  | Hybrid Fusion, Meilisearch cleaned only | 0.6709 | 0.5459 | 0.8027 | 0.7580 |
+  | Hybrid Fusion, both cleaned | 0.6711 | 0.5466 | 0.8029 | 0.7601 |
 
 - Reading: spelling mapping changes nothing (Meilisearch already normalizes these letters). Filler removal gives
-  +0.027 nDCG@10 to Meilisearch and +0.005 to kero-embed. In Kero Hybrid nearly all of the gain comes from the
+  +0.027 nDCG@10 to Meilisearch and +0.005 to qwen06-lora. In Hybrid Fusion nearly all of the gain comes from the
   lexical side: the dense gain shrinks to +0.0002 nDCG@10 because the lexical top 5 is kept and Meilisearch is
-  much stronger than kero-embed on the benchmark.
-- Check: the recomputed original-query dense lists give the same Kero Hybrid scores as the saved ones (0.6485).
+  much stronger than qwen06-lora on the benchmark.
+- Check: the recomputed original-query dense lists give the same Hybrid Fusion scores as the saved ones (0.6485).
 - Entry points: `scripts/bench/run_dense_cleaned_queries.py` (Kaggle T4, dense lists pushed to
   `bench_dense_cleaned/` on the cache repo); Meilisearch runs and fusion on CPU with the official scripts.
-- Decision: logged at the owner's request (2026-12-01); EX01 fusion on the cleaned Kero Hybrid follows.
+- Decision: logged at the owner's request (2026-12-01); EX01 fusion on the cleaned Hybrid Fusion follows.
